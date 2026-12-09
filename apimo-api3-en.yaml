@@ -1404,8 +1404,8 @@ paths:
         in: query
         schema:
           type: string
-          enum: [extranet_logs]
-        description: '`extranet_logs`: property views on the extranet'
+          example: extranet_logs,consents
+        description: 'Extra data, comma-separated: `extranet_logs` (property views on the extranet), `consents` (full consent history)'
       responses:
         '200':
           description: OK
@@ -1485,8 +1485,8 @@ paths:
         in: query
         schema:
           type: string
-          enum: [extranet_logs]
-        description: '`extranet_logs`: property views on the extranet'
+          example: extranet_logs,consents
+        description: 'Extra data, comma-separated: `extranet_logs` (property views on the extranet), `consents` (full consent history)'
       responses:
         '200':
           description: OK
@@ -5420,7 +5420,7 @@ components:
               example: '2024-06-15 14:30:00'
         subscriptions:
           type: array
-          description: Consents per channel
+          description: Current consent state per channel (last consent received for each channel) → catalog `contact_subscription`
           items:
             type: object
             properties:
@@ -5432,8 +5432,20 @@ components:
                 description: Refused ("1") or accepted ("0")
               updated_at:
                 type: string
-                description: Date
+                description: Consent date (date received)
                 example: '2024-06-15 14:30:00'
+              method:
+                type: integer
+                nullable: true
+                description: Collection method of the last consent → catalog `contact_consent_method` (`null` when the state does not come from a recorded consent)
+              source:
+                type: string
+                nullable: true
+                description: Source of the last consent (free text)
+              reason:
+                type: integer
+                nullable: true
+                description: Refusal reason → catalog `contact_consent_reason`
         optin:
           type: object
           description: 'Opt-in (deprecated, always empty: see `subscriptions`)'
@@ -5557,6 +5569,11 @@ components:
                 type: string
                 description: Last view
                 example: '2024-06-15 14:30:00'
+        consents:
+          type: array
+          nullable: true
+          description: Full consent history, oldest first (with `with=consents`, otherwise `null`). The last one of each `type` gives the current state (`subscriptions`)
+          items: {$ref: '#/components/schemas/ContactConsent'}
         created_at:
           type: string
           description: Creation date
@@ -5571,6 +5588,88 @@ components:
         updated_by:
           type: string
           description: Updated by
+
+    ContactConsent:
+      type: object
+      description: Contact consent (read)
+      properties:
+        type:
+          type: integer
+          description: Channel → catalog `contact_subscription`
+          example: 2
+        optout:
+          type: integer
+          enum: [0, 1]
+          description: 0 granted, 1 refused / withdrawn
+        method:
+          type: integer
+          nullable: true
+          description: Collection method → catalog `contact_consent_method`
+          example: 1
+        source:
+          type: string
+          nullable: true
+          description: Source (free text, e.g. form name)
+        reason:
+          type: integer
+          nullable: true
+          description: Refusal reason → catalog `contact_consent_reason`
+        actor:
+          type: integer
+          nullable: true
+          description: Author → catalog `contact_consent_actor` (3 system for consents received through the API)
+          example: 3
+        received_at:
+          type: string
+          description: Date the consent was collected
+          example: '2024-06-15 14:30:00'
+        created_at:
+          type: string
+          description: Date recorded in Apimo
+          example: '2024-06-15 14:30:00'
+        created_by:
+          type: integer
+          nullable: true
+          description: User who recorded the consent
+
+    ContactConsentInput:
+      type: object
+      description: Contact consent (write)
+      required: [type, optout, method]
+      properties:
+        type:
+          type: integer
+          description: Channel → catalog `contact_subscription`
+          example: 2
+        optout:
+          type: integer
+          enum: [0, 1]
+          description: 0 granted, 1 refused / withdrawn (boolean accepted)
+          example: 0
+        method:
+          type: integer
+          description: Collection method → catalog `contact_consent_method`
+          example: 1
+        source:
+          type: string
+          maxLength: 100
+          description: Source (free text, e.g. form name)
+          example: Website form
+        reason:
+          type: integer
+          description: Refusal reason → catalog `contact_consent_reason` (ignored when `optout` is 0)
+        actor:
+          type: integer
+          default: 3
+          description: Author → catalog `contact_consent_actor` (default 3 system)
+        ip_address:
+          type: string
+          description: Contact's IP address when the consent was collected (IPv4 or IPv6)
+          example: 203.0.113.10
+        received_at:
+          type: string
+          description: Collection date (`Y-m-d H:i:s`, not in the future; defaults to now)
+          example: '2024-06-15 14:30:00'
 
     ContactInput:
       type: object
@@ -5736,6 +5835,15 @@ components:
           nullable: true
           description: Agency contact custom tags (ids). Replaces the list; `null` empties it
           items: {type: integer}
+        consents:
+          type: array
+          nullable: true
+          description: |
+            Consents appended to the contact's history (never deleted or replaced). For each channel, the most recent consent becomes the current state (`subscriptions`). Any state change updates the contact's `updated_at`, so it comes up in incremental sync (`timestamp`). A single invalid value returns a 400 error and nothing is saved.
+          items: {$ref: '#/components/schemas/ContactConsentInput'}
+          example:
+          - {type: 2, optout: 0, method: 1, source: Website form, received_at: '2024-06-15 14:30:00'}
+          - {type: 3, optout: 1, method: 4, reason: 2}
 
     Request:
       type: object
