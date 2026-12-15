@@ -525,7 +525,7 @@ paths:
       operationId: listProperties
       summary: List the properties
       description: |
-        Liste les biens de l'agence publiés pour vous. Par défaut : étape 1 (en cours) et groupes 1 (Général) et 3 (Délégation). Avec le scope `properties_private`, tous les biens de l'agence (pas seulement ceux publiés pour vous) et leurs champs privés, les autres groupes avec `group[]`, ou seulement la sélection d'un portail avec `provider`.
+        Liste les biens de l'agence publiés pour vous. Par défaut : étape 1 (en cours) et groupes 1 (Général) et 3 (Délégation) ; un site internet reçoit aussi les biens du groupe 2 (Bourse) sélectionnés pour lui. Avec le scope `properties_private`, tous les biens de l'agence (pas seulement ceux publiés pour vous) et leurs champs privés, les autres groupes avec `group[]`, ou seulement la sélection d'un portail avec `provider`.
 
         Plusieurs agences en un appel : `agency_id` = `101_102_103`.
 
@@ -565,7 +565,7 @@ paths:
         schema:
           type: array
           items: {type: integer}
-        description: '🔒 **Privé** — Groupes → catalogue `property_group`. Pris en compte uniquement avec `properties_private` ; sinon, ou sans ce filtre : groupes 1 (Général) et 3 (Délégation)'
+        description: '🔒 **Privé** — Groupes → catalogue `property_group`. Pris en compte uniquement avec `properties_private` : sans ce filtre, groupes 1 (Général) et 3 (Délégation). Sans `properties_private` : groupes 1 et 3, plus le groupe 2 (Bourse) pour un site internet'
         style: form
         explode: true
       - name: user_id[]
@@ -3278,7 +3278,7 @@ components:
           example: 1
         group:
           type: integer
-          description: 'Groupe : 1 Général, 2 Bourse, 3 Délégation, 4 Prospection, 5 Estimation, 6 Virtuel / off-market → catalogue `property_group`. Par défaut, seuls les groupes 1 et 3 sont renvoyés (voir le filtre `group[]`)'
+          description: 'Groupe : 1 Général, 2 Bourse, 3 Délégation, 4 Prospection, 5 Estimation, 6 Virtuel / off-market → catalogue `property_group`. Par défaut, seuls les groupes 1 et 3 sont renvoyés, plus le groupe 2 pour un site internet sans le scope `properties_private` (voir le filtre `group[]`)'
           example: 1
         parent:
           type: integer

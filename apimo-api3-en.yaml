@@ -525,7 +525,7 @@ paths:
       operationId: listProperties
       summary: List the properties
       description: |
-        Lists the agency properties published for you. By default: step 1 (active) and groups 1 (General) and 3 (Delegation). With the `properties_private` scope, every property of the agency (not only those published for you) and their private fields, the other groups with `group[]`, or only one portal's selection with `provider`.
+        Lists the agency properties published for you. By default: step 1 (active) and groups 1 (General) and 3 (Delegation); a website also receives the properties of group 2 (Market) selected for it. With the `properties_private` scope, every property of the agency (not only those published for you) and their private fields, the other groups with `group[]`, or only one portal's selection with `provider`.
 
         Several agencies in one call: `agency_id` = `101_102_103`.
 
@@ -565,7 +565,7 @@ paths:
         schema:
           type: array
           items: {type: integer}
-        description: '🔒 **Private** — Groups → catalog `property_group`. Only applied with `properties_private`; otherwise, or without this filter: groups 1 (General) and 3 (Delegation)'
+        description: '🔒 **Private** — Groups → catalog `property_group`. Only applied with `properties_private`: without this filter, groups 1 (General) and 3 (Delegation). Without `properties_private`: groups 1 and 3, plus group 2 (Market) for a website'
         style: form
         explode: true
       - name: user_id[]
@@ -3278,7 +3278,7 @@ components:
           example: 1
         group:
           type: integer
-          description: 'Group: 1 General, 2 Market, 3 Delegation, 4 Prospecting, 5 Valuation, 6 Off market → catalog `property_group`. By default only groups 1 and 3 are returned (see the `group[]` filter)'
+          description: 'Group: 1 General, 2 Market, 3 Delegation, 4 Prospecting, 5 Valuation, 6 Off market → catalog `property_group`. By default only groups 1 and 3 are returned, plus group 2 for a website without the `properties_private` scope (see the `group[]` filter)'
           example: 1
         parent:
           type: integer
