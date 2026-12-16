@@ -31,7 +31,6 @@ info:
     | `contracts` / `contracts_write` | Lecture / écriture des contrats |
     | `residences` | Lecture des résidences |
     | `books` | Lecture des registres (registre des mandats, gestion, séquestre...) |
-    | `catalogs_private`, `catalogs_general` | Catalogues supplémentaires |
 
     Les routes et les champs marqués 🔒 **Privé** ne sont accessibles ou remplis qu'avec un scope privé (`properties_private`, `agencies_private`).
 
@@ -167,7 +166,7 @@ paths:
       operationId: listCatalogs
       summary: List the catalogs
       description: |
-        Liste les catalogues disponibles. Les catalogues privés n'apparaissent qu'avec les scopes `catalogs_private` / `catalogs_general`.
+        Liste les catalogues disponibles.
 
         **Scope** : aucun.
       responses:
@@ -525,7 +524,7 @@ paths:
       operationId: listProperties
       summary: List the properties
       description: |
-        Liste les biens de l'agence publiés pour vous. Par défaut : étape 1 (en cours) et groupes 1 (Général) et 3 (Délégation). Avec le scope `properties_private`, tous les biens de l'agence (pas seulement ceux publiés pour vous) et leurs champs privés, les autres groupes avec `group[]`, ou seulement la sélection d'un portail avec `provider`.
+        Liste les biens de l'agence publiés pour vous. Par défaut : étape 1 (en cours) et groupes 1 (Général) et 3 (Délégation) ; un site internet reçoit aussi les biens du groupe 2 (Bourse) sélectionnés pour lui. Avec le scope `properties_private`, tous les biens de l'agence (pas seulement ceux publiés pour vous) et leurs champs privés, les autres groupes avec `group[]`, ou seulement la sélection d'un portail avec `provider`.
 
         Plusieurs agences en un appel : `agency_id` = `101_102_103`.
 
@@ -565,7 +564,7 @@ paths:
         schema:
           type: array
           items: {type: integer}
-        description: '🔒 **Privé** — Groupes → catalogue `property_group`. Pris en compte uniquement avec `properties_private` ; sinon, ou sans ce filtre : groupes 1 (Général) et 3 (Délégation)'
+        description: '🔒 **Privé** — Groupes → catalogue `property_group`. Pris en compte uniquement avec `properties_private` : sans ce filtre, groupes 1 (Général) et 3 (Délégation). Sans `properties_private` : groupes 1 et 3, plus le groupe 2 (Bourse) pour un site internet'
         style: form
         explode: true
       - name: user_id[]
@@ -2590,9 +2589,6 @@ components:
             type: string
             description: URL du catalogue
             example: https://api.apimo.pro/catalogs/property_type
-          private:
-            type: boolean
-            description: Catalogue privé (scope `catalogs_private` ou `catalogs_general`)
 
     CatalogEntry:
       type: array
@@ -3278,7 +3274,7 @@ components:
           example: 1
         group:
           type: integer
-          description: 'Groupe : 1 Général, 2 Bourse, 3 Délégation, 4 Prospection, 5 Estimation, 6 Virtuel / off-market → catalogue `property_group`. Par défaut, seuls les groupes 1 et 3 sont renvoyés (voir le filtre `group[]`)'
+          description: 'Groupe : 1 Général, 2 Bourse, 3 Délégation, 4 Prospection, 5 Estimation, 6 Virtuel / off-market → catalogue `property_group`. Par défaut, seuls les groupes 1 et 3 sont renvoyés, plus le groupe 2 pour un site internet sans le scope `properties_private` (voir le filtre `group[]`)'
           example: 1
         parent:
           type: integer
