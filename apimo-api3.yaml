@@ -31,7 +31,6 @@ info:
     | `contracts` / `contracts_write` | Lecture / écriture des contrats |
     | `residences` | Lecture des résidences |
     | `books` | Lecture des registres (registre des mandats, gestion, séquestre...) |
-    | `catalogs_private`, `catalogs_general` | Catalogues supplémentaires |
 
     Les routes et les champs marqués 🔒 **Privé** ne sont accessibles ou remplis qu'avec un scope privé (`properties_private`, `agencies_private`).
 
@@ -167,7 +166,7 @@ paths:
       operationId: listCatalogs
       summary: List the catalogs
       description: |
-        Liste les catalogues disponibles. Les catalogues privés n'apparaissent qu'avec les scopes `catalogs_private` / `catalogs_general`.
+        Liste les catalogues disponibles.
 
         **Scope** : aucun.
       responses:
@@ -2590,9 +2589,6 @@ components:
             type: string
             description: URL du catalogue
             example: https://api.apimo.pro/catalogs/property_type
-          private:
-            type: boolean
-            description: Catalogue privé (scope `catalogs_private` ou `catalogs_general`)
 
     CatalogEntry:
       type: array
