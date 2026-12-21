@@ -3558,6 +3558,10 @@ components:
           type: string
           nullable: true
           description: 🔒 **Private** — Owner (contact id). Only filled with the `properties_private` scope
+        owner_agency:
+          type: string
+          nullable: true
+          description: "🔒 **Private** — Agency of the owner. It can be another agency of the same company as the property: read the contact with `GET /agencies/{owner_agency}/contacts/{owner}` (your key must be connected to that agency). Only filled with the `properties_private` scope"
         tenant:
           type: string
           nullable: true
@@ -7260,6 +7264,10 @@ components:
               type:
                 type: string
                 description: Role (customer, owner, notary, bank...) → catalog `contract_contact`
+              agency:
+                type: string
+                nullable: true
+                description: "Agency of the contact. It can be another agency of the same company as the contract: read the contact with `GET /agencies/{agency}/contacts/{contact}` (your key must be connected to that agency)"
         entries:
           type: array
           description: Entries (split of the agency commission)

@@ -3558,6 +3558,10 @@ components:
           type: string
           nullable: true
           description: 🔒 **Privé** — Propriétaire (identifiant du contact). Rempli uniquement avec le scope `properties_private`
+        owner_agency:
+          type: string
+          nullable: true
+          description: "🔒 **Privé** — Agence du propriétaire. Ce peut être une autre agence de la même société que le bien : lisez alors le contact avec `GET /agencies/{owner_agency}/contacts/{owner}` (votre clé doit être connectée à cette agence). Rempli uniquement avec le scope `properties_private`"
         tenant:
           type: string
           nullable: true
@@ -7308,6 +7312,10 @@ components:
               type:
                 type: string
                 description: Rôle (client, propriétaire, notaire, banque...) → catalogue `contract_contact`
+              agency:
+                type: string
+                nullable: true
+                description: "Agence du contact. Ce peut être une autre agence de la même société que le contrat : lisez alors le contact avec `GET /agencies/{agency}/contacts/{contact}` (votre clé doit être connectée à cette agence)"
         entries:
           type: array
           description: Écritures (répartition des honoraires)
